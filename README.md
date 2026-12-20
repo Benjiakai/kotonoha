@@ -24,9 +24,26 @@ Apple Pencil can be simulated with the mouse there if you turn off "Pencil only"
 - `Kotonoha/Resources/ContentPacks` – JSON content (Phase 1 starter pack)
 - `ContentTools/` – Python scripts + Chinese glosses that generate the content packs (`python3 build_content.py <outdir>`; needs KanjiVG SVGs, Kanjium accents.txt and the open-anki-jlpt-decks CSVs)
 
-## Defaults
-Exam date 18 June 2028 (EJU June session), 150 min on weekdays and 180 min at weekends.
-Change these in Today → ⚙︎.
+## Your exam and study plan
+There is no fixed exam date. On first launch the app asks you to set up your own plan:
+
+- **Exam**: EJU session 1 (June), EJU session 2 (November), JLPT July, JLPT December, or any
+  other exam with your own date and name. Presets fill in the usual date for each session
+  (EJU: 3rd Sunday of June / 2nd Sunday of November; JLPT: 1st Sunday of July / December);
+  check it against the official date and adjust if needed.
+- **Start date** of the plan.
+- **Weekly schedule**: minutes for each day of the week (0 = rest day), with Light / Standard /
+  Intensive quick-fill buttons.
+- **Preview**: days and months to the exam, estimated total study hours, the dates of the four
+  phases, and warnings if the plan is very short or the weekly time is low.
+
+The four phases keep the proportions of the 18-month plan (3 : 6 : 5 : 4 months) and are scaled
+to your dates; daily quotas for new kana, kanji, vocabulary and grammar are worked out from the
+exam date and that day's minutes. On a rest day no new material is assigned (reviews still work).
+
+Change the plan any time in Today → ⚙︎ → 考试与学习计划 (Exam & study plan).
+The setup screen starts filled in with EJU June 2028 and 150 min on weekdays / 180 min at
+weekends; change any of it before tapping 开始学习 (Start).
 
 ## Credits
 Stroke data: KanjiVG © Ulrich Apel, CC BY-SA 3.0. Pitch accents: Kanjium, CC BY-SA 4.0. JLPT word lists: open-anki-jlpt-decks (MIT, based on tanos.co.uk lists).
@@ -38,3 +55,9 @@ Stroke data: KanjiVG © Ulrich Apel, CC BY-SA 3.0. Pitch accents: Kanjium, CC BY
 - Sentence drills: word-order chunks, JA→ZH translation (self-graded), ZH→JA writing (Vision handwriting or keyboard). 93 scene sentences + 133 grammar examples.
 - Wrong answers go to the mistake notebook and come back as review cards.
 - Content sources: ContentTools/grammar2.py, scenes.py, sentences.py → build_content.py.
+
+## v3.3 — Choose your own exam and schedule
+- First-launch setup screen (also in Settings): pick the exam (EJU June/November, JLPT July/December or custom), exam date and name, plan start date, and minutes for each day of the week.
+- Plan preview with phase dates, total hours and warnings.
+- Today shows "距离 <your exam>", and rest days (0 minutes) assign no new material.
+- Existing installs keep their progress; the setup screen opens once with your current dates filled in.

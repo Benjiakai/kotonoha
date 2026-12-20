@@ -15,6 +15,7 @@ struct DailyPlan {
     var phases: [PhaseWindow]
     var currentPhase: PhaseWindow?
     var budgetMinutes: Int
+    var isRestDay: Bool             // the user's schedule has 0 minutes today
     var dueReviews: Int
     var estimatedReviewMinutes: Int
     var newQuota: [ItemKind: Int]   // new items to learn today (before subtracting what's done)
@@ -64,8 +65,8 @@ struct StudyPlanner {
         let windows = phaseWindows(start: start, exam: exam)
         let current = windows.first { today >= $0.start && today < $0.end } ?? windows.last
 
-        let weekday = cal.component(.weekday, from: today)
-        let budget = (weekday == 1 || weekday == 7) ? profile.weekendMinutes : profile.weekdayMinutes
+        let budget = profile.minutes(on: today)
+        let isRestDay = budget == 0
         let reviewMinutes = Int((Double(dueReviews) * Self.secondsPerReview / 60).rounded(.up))
 
         let kanaGateOpen = (introduced[.kana] ?? 0) >= hiraganaTotal
@@ -96,7 +97,10 @@ struct StudyPlanner {
         // Fit new material into the time budget: reviews first, new items get what's left.
         let newMinutes = ItemKind.newItemSkills.reduce(0.0) { $0 + Double(quota[$1] ?? 0) * (Self.minutesPerNew[$1] ?? 1) }
         let room = max(0, Double(budget) * 0.85 - Double(reviewMinutes))
-        if newMinutes > room, newMinutes > 0 {
+        if isRestDay {
+            // Rest day in the user's schedule: no new material is assigned (reviews can still be done).
+            for kind in ItemKind.newItemSkills { quota[kind] = min(quota[kind] ?? 0, doneToday[kind] ?? 0) }
+        } else if newMinutes > room, newMinutes > 0 {
             let scale = room / newMinutes
             for kind in ItemKind.newItemSkills {
                 let q = quota[kind] ?? 0
@@ -105,7 +109,7 @@ struct StudyPlanner {
         }
 
         return DailyPlan(totalDays: totalDays, dayNumber: dayIndex + 1, daysToExam: daysToExam, phases: windows,
-                         currentPhase: current, budgetMinutes: budget, dueReviews: dueReviews,
+                         currentPhase: current, budgetMinutes: budget, isRestDay: isRestDay, dueReviews: dueReviews,
                          estimatedReviewMinutes: reviewMinutes, newQuota: quota, doneToday: doneToday,
                          kanaGateOpen: kanaGateOpen, availableNew: available)
     }

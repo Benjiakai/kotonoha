@@ -67,6 +67,8 @@ struct TodayView: View {
     @State private var learning: LearnRequest?
     @State private var exercising = false
     @State private var showSettings = false
+    @State private var examName = ""
+    @AppStorage(SettingsKey.planRevision) private var planRevision = 0
 
     struct LearnRequest: Identifiable { let id = UUID(); let kind: ItemKind; let ids: [String] }
 
@@ -98,6 +100,7 @@ struct TodayView: View {
             }
         }
         .onAppear(perform: refresh)
+        .onChange(of: planRevision) { _, _ in refresh() }
         .fullScreenCover(isPresented: $reviewing, onDismiss: refresh) { ReviewSessionView() }
         .fullScreenCover(item: $learning, onDismiss: refresh) { r in LearnSessionView(kind: r.kind, ids: r.ids) }
         .fullScreenCover(isPresented: $exercising, onDismiss: refresh) {
@@ -111,7 +114,8 @@ struct TodayView: View {
     private func header(_ plan: DailyPlan) -> some View {
         HStack(alignment: .bottom, spacing: 24) {
             VStack(alignment: .leading, spacing: 6) {
-                Text(lang.t("距离考试", "Days to exam")).font(.headline).foregroundStyle(.secondary)
+                Text(examName.isEmpty ? lang.t("距离考试", "Days to exam") : lang.t("距离 \(examName)", "Days to \(examName)"))
+                    .font(.headline).foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text("\(plan.daysToExam)").font(.system(size: 64, weight: .semibold, design: .serif)).monospacedDigit()
                     Text(lang.t("天", "days")).font(.title2).foregroundStyle(.secondary)
@@ -161,7 +165,9 @@ struct TodayView: View {
                 Label(lang.t("先学完平假名再开始", "Unlocks after hiragana"), systemImage: "lock")
                     .font(.callout).foregroundStyle(.secondary)
             } else if next.isEmpty {
-                Text(remaining == 0 && quota > 0 ? lang.t("今日目标已完成 ✓", "Done for today ✓") : lang.t("内容包已学完", "Pack finished"))
+                Text(remaining == 0 && quota > 0 ? lang.t("今日目标已完成 ✓", "Done for today ✓")
+                     : plan.isRestDay ? lang.t("今天休息", "Rest day")
+                     : lang.t("内容包已学完", "Pack finished"))
                     .font(.callout).foregroundStyle(Theme.matcha)
                 let extra = nextIDs(kind, count: 5)
                 if !extra.isEmpty {
@@ -185,10 +191,17 @@ struct TodayView: View {
         }
     }
 
+    @ViewBuilder
     private func budgetNote(_ plan: DailyPlan) -> some View {
-        Text(lang.t("今日时间预算 \(plan.budgetMinutes) 分钟：先复习（约 \(plan.estimatedReviewMinutes) 分钟），再学新内容，最后阅读与练习。",
+        if plan.isRestDay {
+            Text(lang.t("今天是你计划里的休息日：不安排新内容。想复习的话，到期卡片照常可以做。",
+                        "Today is a rest day in your schedule: no new material. Due reviews are still there if you want them."))
+                .font(.footnote).foregroundStyle(.secondary)
+        } else {
+            Text(lang.t("今日时间预算 \(plan.budgetMinutes) 分钟：先复习（约 \(plan.estimatedReviewMinutes) 分钟），再学新内容，最后阅读与练习。",
                     "Today's budget: \(plan.budgetMinutes) min. Reviews first (about \(plan.estimatedReviewMinutes) min), then new items, then reading and practice."))
             .font(.footnote).foregroundStyle(.secondary)
+        }
     }
 
     // MARK: Data
@@ -209,6 +222,7 @@ struct TodayView: View {
     private func refresh() {
         guard let subject = store.subject else { return }
         let profile = StudyService.profile(ctx)
+        examName = profile.examName
         StudyService.ensureVocabWritingCards(ctx)
         var intro: [ItemKind: Set<String>] = [:]
         var counts: [ItemKind: Int] = [:]

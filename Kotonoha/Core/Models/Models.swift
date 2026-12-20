@@ -29,6 +29,14 @@ final class LearnerProfile {
     var weekendMinutes: Int
     var targetRetention: Double
     var createdAt: Date
+    // Added in v3.3. Defaults keep older databases readable (lightweight migration).
+    /// Which exam the plan aims at (ExamPreset raw value); empty until the user sets up the plan.
+    var examKindRaw: String = ""
+    /// Name shown on Today, e.g. "EJU 2028 第1回" or the user's own label.
+    var examName: String = ""
+    /// Study minutes for each weekday, Sunday first ("0,150,150,150,150,150,180"). 0 = rest day.
+    /// Empty means "use weekdayMinutes / weekendMinutes".
+    var dailyMinutesCSV: String = ""
 
     init(startDate: Date, examDate: Date, weekdayMinutes: Int = 150, weekendMinutes: Int = 180, targetRetention: Double = 0.9) {
         self.startDate = startDate
@@ -45,6 +53,35 @@ final class LearnerProfile {
         c.year = 2028; c.month = 6; c.day = 18; c.hour = 9
         return Calendar.current.date(from: c) ?? Date.now.addingTimeInterval(548 * 86_400)
     }
+}
+
+extension LearnerProfile {
+    /// Minutes per weekday, index 0 = Sunday … 6 = Saturday (Calendar weekday − 1).
+    var dailyMinutes: [Int] {
+        get {
+            let parts = dailyMinutesCSV.split(separator: ",").compactMap { Int($0.trimmingCharacters(in: .whitespaces)) }
+            if parts.count == 7 { return parts }
+            return (0..<7).map { ($0 == 0 || $0 == 6) ? weekendMinutes : weekdayMinutes }
+        }
+        set {
+            var v = Array(newValue.prefix(7))
+            while v.count < 7 { v.append(0) }
+            dailyMinutesCSV = v.map { String(max(0, $0)) }.joined(separator: ",")
+            // Keep the older fields roughly in step for anything that still reads them.
+            let weekdays = v[1...5].filter { $0 > 0 }
+            let weekends = [v[0], v[6]].filter { $0 > 0 }
+            weekdayMinutes = weekdays.isEmpty ? 0 : weekdays.reduce(0, +) / weekdays.count
+            weekendMinutes = weekends.isEmpty ? 0 : weekends.reduce(0, +) / weekends.count
+        }
+    }
+
+    func minutes(on date: Date) -> Int {
+        let i = Calendar.current.component(.weekday, from: date) - 1
+        let m = dailyMinutes
+        return m.indices.contains(i) ? m[i] : 0
+    }
+
+    var weeklyMinutes: Int { dailyMinutes.reduce(0, +) }
 }
 
 /// Spaced-repetition state for one card (an item plus a way of asking it).

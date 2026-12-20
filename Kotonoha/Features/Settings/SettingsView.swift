@@ -56,21 +56,37 @@ private struct ProfileSection: View {
 
     var body: some View {
         Section {
-            DatePicker(lang.t("开始日期", "Start date"), selection: $profile.startDate, displayedComponents: .date)
-            DatePicker(lang.t("目标考试日期", "Target exam date"), selection: $profile.examDate, in: profile.startDate..., displayedComponents: .date)
-            Stepper(lang.t("工作日每天 \(profile.weekdayMinutes) 分钟", "Weekdays: \(profile.weekdayMinutes) min/day"),
-                    value: $profile.weekdayMinutes, in: 30...360, step: 15)
-            Stepper(lang.t("周末每天 \(profile.weekendMinutes) 分钟", "Weekends: \(profile.weekendMinutes) min/day"),
-                    value: $profile.weekendMinutes, in: 30...480, step: 15)
+            NavigationLink {
+                PlanSetupView()
+            } label: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(profile.examName.isEmpty ? lang.t("目标考试", "Target exam") : profile.examName).font(.headline)
+                    Text(lang.t("考试日期 \(profile.examDate.formatted(date: .long, time: .omitted)) · 每周 \(profile.weeklyMinutes / 60) 小时",
+                                "Exam \(profile.examDate.formatted(date: .long, time: .omitted)) · \(profile.weeklyMinutes / 60) h a week"))
+                        .font(.callout).foregroundStyle(.secondary)
+                    Text(scheduleSummary).font(.footnote).foregroundStyle(.secondary)
+                }
+            }
             VStack(alignment: .leading) {
                 Text(lang.t("目标记忆保持率 \(Int(profile.targetRetention * 100))%", "Target retention \(Int(profile.targetRetention * 100))%"))
                 Slider(value: $profile.targetRetention, in: 0.8...0.95, step: 0.01)
             }
         } header: {
-            Text(lang.t("学习计划", "Study plan"))
+            Text(lang.t("考试与学习计划", "Exam & study plan"))
         } footer: {
-            Text(lang.t("默认目标：2028 年 6 月 EJU。每日配额会根据考试日期和每天时间自动计算。",
-                        "Default target: EJU, June 2028. Daily quotas are recalculated from these settings."))
+            Text(lang.t("点上面一行可以换考试、改日期和每周每天的学习时间。每日配额会按你的计划自动重新计算。",
+                        "Tap the row above to change the exam, its date and how long you study each day. Daily quotas are recalculated from your plan."))
         }
+    }
+
+    /// e.g. "一 120 · 二 120 · … · 日 休"
+    private var scheduleSummary: String {
+        let m = profile.dailyMinutes
+        let zh = ["日", "一", "二", "三", "四", "五", "六"]
+        let en = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+        return [1, 2, 3, 4, 5, 6, 0].map { i in
+            let day = lang.t(zh[i], en[i])
+            return m[i] == 0 ? day + " " + lang.t("休", "rest") : "\(day) \(m[i])"
+        }.joined(separator: " · ")
     }
 }

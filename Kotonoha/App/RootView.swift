@@ -7,6 +7,7 @@ enum AppTab: String, Hashable {
 struct RootView: View {
     @Environment(\.appLanguage) private var lang
     @State private var tab: AppTab = .today
+    @AppStorage(SettingsKey.planConfigured) private var planConfigured = false
 
     var body: some View {
         TabView(selection: $tab) {
@@ -34,6 +35,10 @@ struct RootView: View {
         }
         .tabViewStyle(.sidebarAdaptable)
         .tint(Theme.vermilion)
+        // First launch: choose your own exam, date and weekly schedule before the plan starts.
+        .fullScreenCover(isPresented: Binding(get: { !planConfigured }, set: { if !$0 { planConfigured = true } })) {
+            NavigationStack { PlanSetupView(isFirstRun: true) }
+        }
     }
 }
 

@@ -30,4 +30,8 @@ enum SettingsKey {
     static let showFurigana = "showFurigana"
     static let readerFontSize = "readerFontSize"
     static let vocabWritingCards = "vocabWritingCards"
+    /// true once the user has chosen their exam and weekly schedule (first-launch setup).
+    static let planConfigured = "planConfigured"
+    /// Bumped every time the plan is saved, so screens that show it can refresh.
+    static let planRevision = "planRevision"
 }
