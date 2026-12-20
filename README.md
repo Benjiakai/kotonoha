@@ -45,6 +45,10 @@ Change the plan any time in Today → ⚙︎ → 考试与学习计划 (Exam & s
 The setup screen starts filled in with EJU June 2028 and 150 min on weekdays / 180 min at
 weekends; change any of it before tapping 开始学习 (Start).
 
+## License
+- Source code (Swift app and ContentTools scripts): [MIT](LICENSE)
+- Study content (content packs and the data in ContentTools): [CC BY-SA 4.0](LICENSE-CONTENT.md)
+
 ## Credits
 Stroke data: KanjiVG © Ulrich Apel, CC BY-SA 3.0. Pitch accents: Kanjium, CC BY-SA 4.0. JLPT word lists: open-anki-jlpt-decks (MIT, based on tanos.co.uk lists).
 
